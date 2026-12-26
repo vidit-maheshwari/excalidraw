@@ -1,4 +1,9 @@
 .excalidraw {
+  .app-sidebar .sidebar-tabs-root,
+  .architecture-icons-tab {
+    min-height: 0;
+  }
+
   .architecture-icons {
     display: flex;
     flex: 1 1 auto;
@@ -8,6 +13,7 @@
     color: var(--text-primary-color);
 
     &__filters {
+      flex: 0 0 auto;
       display: grid;
       gap: 0.5rem;
       padding-bottom: 0.75rem;
@@ -32,6 +38,7 @@
       min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
+      touch-action: pan-y;
 
       h3 {
         margin: 0.75rem 0 0.5rem;
@@ -64,7 +71,7 @@
         border-radius: var(--border-radius-md);
         background: var(--color-surface-low);
         color: inherit;
-        cursor: pointer;
+        cursor: grab;
         font: inherit;
         font-size: 0.6875rem;
         line-height: 1.15;

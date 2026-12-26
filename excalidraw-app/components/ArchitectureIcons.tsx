@@ -3,7 +3,7 @@ import { convertToExcalidrawElements } from "@excalidraw/excalidraw";
 import { useApp } from "@excalidraw/excalidraw/components/App.context";
 import { useUIAppState } from "@excalidraw/excalidraw/context/ui-appState";
 import { getDataURL_sync } from "@excalidraw/excalidraw/data/blob";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { FileId } from "@excalidraw/element/types";
 
@@ -12,6 +12,7 @@ import catalog from "./architecture-icons/catalog.json";
 import "./ArchitectureIcons.scss";
 
 const MIME_TYPE = IMAGE_MIME_TYPES.svg;
+const ICON_DRAG_TYPE = "application/x-excalidraw-architecture-icon";
 const ICON_SIZE = 80;
 const ALL_CATEGORIES = "All categories";
 
@@ -28,6 +29,11 @@ const groups = catalog.map(({ category, source, icons }) => ({
 }));
 
 type Icon = typeof groups[number]["icons"][number];
+type InsertPosition = "center" | { clientX: number; clientY: number };
+
+const iconsById = new Map<string, Icon>(
+  groups.flatMap(({ icons }) => icons.map((icon) => [icon.id, icon])),
+);
 
 export default function ArchitectureIcons() {
   const app = useApp();
@@ -47,36 +53,68 @@ export default function ArchitectureIcons() {
     }))
     .filter((group) => group.icons.length);
 
-  const insertIcon = (icon: Icon) => {
-    if (viewModeEnabled) {
+  const insertIcon = useCallback(
+    (icon: Icon, position: InsertPosition) => {
+      const scale = ICON_SIZE / Math.max(icon.width, icon.height);
+      app.addElementsFromPasteOrLibrary({
+        elements: convertToExcalidrawElements([
+          {
+            type: "image",
+            x: 0,
+            y: 0,
+            width: icon.width * scale,
+            height: icon.height * scale,
+            fileId: icon.id,
+            status: "pending",
+          },
+        ]),
+        files: {
+          [icon.id]: {
+            id: icon.id,
+            mimeType: MIME_TYPE,
+            dataURL: icon.dataURL,
+            created: Date.now(),
+          },
+        },
+        position,
+        keepSidebarOpen: true,
+      });
+      app.focusContainer();
+    },
+    [app],
+  );
+
+  useEffect(() => {
+    const canvas = app.interactiveCanvas;
+    if (!canvas || viewModeEnabled) {
       return;
     }
 
-    const scale = ICON_SIZE / Math.max(icon.width, icon.height);
-    app.addElementsFromPasteOrLibrary({
-      elements: convertToExcalidrawElements([
-        {
-          type: "image",
-          x: 0,
-          y: 0,
-          width: icon.width * scale,
-          height: icon.height * scale,
-          fileId: icon.id,
-          status: "pending",
-        },
-      ]),
-      files: {
-        [icon.id]: {
-          id: icon.id,
-          mimeType: MIME_TYPE,
-          dataURL: icon.dataURL,
-          created: Date.now(),
-        },
-      },
-      position: "center",
-    });
-    app.focusContainer();
-  };
+    const onDragOver = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes(ICON_DRAG_TYPE)) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+      }
+    };
+    const onDrop = (event: DragEvent) => {
+      const id = event.dataTransfer?.getData(ICON_DRAG_TYPE);
+      const icon = id ? iconsById.get(id) : undefined;
+      if (!icon) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+      insertIcon(icon, { clientX: event.clientX, clientY: event.clientY });
+    };
+
+    canvas.addEventListener("dragover", onDragOver);
+    canvas.addEventListener("drop", onDrop);
+    return () => {
+      canvas.removeEventListener("dragover", onDragOver);
+      canvas.removeEventListener("drop", onDrop);
+    };
+  }, [app, insertIcon, viewModeEnabled]);
 
   return (
     <div className="architecture-icons">
@@ -110,9 +148,14 @@ export default function ArchitectureIcons() {
                   key={icon.id}
                   type="button"
                   aria-label={`Insert ${icon.name}`}
-                  title={`Insert ${icon.name}`}
+                  title={`Drag ${icon.name} onto the canvas or click to insert`}
                   disabled={viewModeEnabled}
-                  onClick={() => insertIcon(icon)}
+                  draggable={!viewModeEnabled}
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = "copy";
+                    event.dataTransfer.setData(ICON_DRAG_TYPE, icon.id);
+                  }}
+                  onClick={() => insertIcon(icon, "center")}
                 >
                   <img
                     src={icon.dataURL}

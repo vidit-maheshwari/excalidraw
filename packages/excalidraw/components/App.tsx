@@ -4655,6 +4655,7 @@ class App extends React.Component<AppProps, AppState> {
     retainSeed?: boolean;
     fit?: SetViewportOptions["fit"];
     preserveFrameChildrenOrder?: boolean;
+    keepSidebarOpen?: boolean;
   }) => {
     const elements = restoreElements(opts.elements, null, {
       deleteInvisibleElements: true,
@@ -4708,9 +4709,9 @@ class App extends React.Component<AppProps, AppState> {
         // Note, we should close the sidebar only if we're dropping items
         // from library, not when pasting from clipboard. Alas.
         openSidebar:
-          this.state.openSidebar &&
-          this.editorInterface.canFitSidebar &&
-          editorJotaiStore.get(isSidebarDockedAtom)
+          opts.keepSidebarOpen ||
+          (this.editorInterface.canFitSidebar &&
+            editorJotaiStore.get(isSidebarDockedAtom))
             ? this.state.openSidebar
             : null,
         ...getSelectionStateForElements(
