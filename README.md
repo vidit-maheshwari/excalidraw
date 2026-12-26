@@ -63,6 +63,33 @@ The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase
 
 We'll be adding these features as drop-in plugins for the npm package in the future.
 
+## Draw with a coding agent
+
+On this fork's deployed whiteboard, open the app menu and choose **Copy MCP server URL**. Add that URL to your coding agent as a **Streamable HTTP** MCP server. The endpoint is `/api/mcp` on your deployment.
+
+For the `vidit-works.vercel.app` deployment, use these commands.
+
+```sh
+codex mcp add excalidraw --url https://vidit-works.vercel.app/api/mcp
+claude mcp add --transport http excalidraw https://vidit-works.vercel.app/api/mcp
+```
+
+For Cursor, use this configuration in `.cursor/mcp.json`.
+
+```json
+{
+  "mcpServers": {
+    "excalidraw": {
+      "url": "https://vidit-works.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+Ask your agent to use `draw_diagram` and give you the link. A prompt such as “Use Excalidraw to draw our API architecture with the load balancer, workers, database, and queue” works well. The tool takes raw Mermaid and an optional title. Open the returned link to edit shapes and arrows, use the icon catalog, or save the scene as an `.excalidraw` file.
+
+The link contains the generated diagram and can be opened by anyone who has it. It starts a separate canvas and preserves your main whiteboard. Save the scene to keep edits made after opening the link.
+
 ## Quick start
 
 **Note:** the following instructions are for installing the Excalidraw [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw) when integrating Excalidraw into your own app. To run the repository locally for development, please refer to our [Development Guide](https://plus.excalidraw.com/docs/sdk/development).

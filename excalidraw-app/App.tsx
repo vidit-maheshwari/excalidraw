@@ -32,7 +32,15 @@ import {
   isDevEnv,
 } from "@excalidraw/common";
 import polyfill from "@excalidraw/excalidraw/polyfill";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { loadFromBlob } from "@excalidraw/excalidraw/data/blob";
 import { t } from "@excalidraw/excalidraw/i18n";
 
@@ -1265,11 +1273,21 @@ const ExcalidrawWrapper = () => {
   );
 };
 
+const McpDiagramEditor = lazy(() => import("./mcp/McpDiagramEditor"));
+
 const ExcalidrawApp = () => {
-  const isCloudExportWindow =
-    window.location.pathname === APP_ROUTES.excalidrawPlusExport;
-  if (isCloudExportWindow) {
+  const { pathname } = window.location;
+  if (pathname === APP_ROUTES.excalidrawPlusExport) {
     return <ExcalidrawPlusIframeExport />;
+  }
+  if (pathname === APP_ROUTES.mcpDiagram) {
+    return (
+      <TopErrorBoundary>
+        <Suspense fallback={<p role="status">Opening diagram…</p>}>
+          <McpDiagramEditor />
+        </Suspense>
+      </TopErrorBoundary>
+    );
   }
 
   return (

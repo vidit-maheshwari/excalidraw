@@ -1,5 +1,16 @@
 @use "../packages/excalidraw/css/variables.module" as *;
 
+.mcp-diagram-status {
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 1.5rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .excalidraw {
   --color-primary-contrast-offset: #625ee0; // to offset Chubb illusion
 

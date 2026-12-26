@@ -66,6 +66,10 @@
   ],
   "rewrites": [
     {
+      "source": "/mcp-diagram",
+      "destination": "/index.html"
+    },
+    {
       "source": "/excalidraw-plus-export",
       "destination": "/index.html"
     }

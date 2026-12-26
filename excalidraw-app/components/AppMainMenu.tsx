@@ -1,4 +1,6 @@
-import { eyeIcon } from "@excalidraw/excalidraw/components/icons";
+import { copyTextToSystemClipboard } from "@excalidraw/excalidraw/clipboard";
+import { useApp } from "@excalidraw/excalidraw/components/App.context";
+import { eyeIcon, LinkIcon } from "@excalidraw/excalidraw/components/icons";
 import { MainMenu } from "@excalidraw/excalidraw/index";
 import React from "react";
 
@@ -7,6 +9,7 @@ import { isDevEnv } from "@excalidraw/common";
 import type { Theme } from "@excalidraw/element/types";
 
 import { LanguageList } from "../app-language/LanguageList";
+import { MCP_PATH } from "../mcp/diagram";
 
 import { saveDebugState } from "./DebugCanvas";
 
@@ -17,6 +20,7 @@ export const AppMainMenu: React.FC<{
   theme: Theme | "system";
   refresh: () => void;
 }> = React.memo((props) => {
+  const app = useApp();
   return (
     <MainMenu>
       <MainMenu.DefaultItems.LoadScene />
@@ -32,6 +36,23 @@ export const AppMainMenu: React.FC<{
       <MainMenu.DefaultItems.CommandPalette className="highlighted" />
       <MainMenu.DefaultItems.SearchMenu />
       <MainMenu.DefaultItems.Help />
+      <MainMenu.Item
+        icon={LinkIcon}
+        onSelect={async () => {
+          const url = new URL(MCP_PATH, app.ownerWindow.location.origin).href;
+          try {
+            await copyTextToSystemClipboard(url);
+            app.api.setToast({ message: "MCP server URL copied" });
+          } catch {
+            app.api.setToast({
+              message: `MCP server URL: ${url}`,
+              closable: true,
+            });
+          }
+        }}
+      >
+        Copy MCP server URL
+      </MainMenu.Item>
       <MainMenu.DefaultItems.ClearCanvas />
       <MainMenu.Separator />
       <MainMenu.DefaultItems.Socials />
