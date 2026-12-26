@@ -9,7 +9,7 @@ import { isDevEnv } from "@excalidraw/common";
 import type { Theme } from "@excalidraw/element/types";
 
 import { LanguageList } from "../app-language/LanguageList";
-import { MCP_PATH } from "../mcp/diagram";
+import { MCP_PATH } from "../mcp/diagram.mjs";
 
 import { saveDebugState } from "./DebugCanvas";
 

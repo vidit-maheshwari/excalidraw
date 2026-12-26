@@ -14,7 +14,7 @@ import {
   MAX_MERMAID_LENGTH,
   MAX_TITLE_LENGTH,
   validateMermaid,
-} from "../excalidraw-app/mcp/diagram";
+} from "../excalidraw-app/mcp/diagram.mjs";
 
 const inputSchema = z.object({
   title: z
@@ -33,7 +33,8 @@ const inputSchema = z.object({
     ),
 });
 
-const createDiagramServer = (origin: string) => {
+/** @param {string} origin */
+const createDiagramServer = (origin) => {
   const server = new McpServer({
     name: "excalidraw-diagrams",
     version: "1.0.0",
@@ -109,7 +110,8 @@ const createDiagramServer = (origin: string) => {
 };
 
 export default {
-  fetch(request: Request) {
+  /** @param {Request} request */
+  fetch(request) {
     const { origin } = new URL(request.url);
     const clientOrigin = request.headers.get("origin");
     if (clientOrigin && clientOrigin !== origin) {

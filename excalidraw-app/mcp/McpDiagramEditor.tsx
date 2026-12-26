@@ -9,7 +9,7 @@ import type { ExcalidrawInitialDataState } from "@excalidraw/excalidraw/types";
 
 import { AppSidebar } from "../components/AppSidebar";
 
-import { MAX_DIAGRAM_EDGES, MAX_MERMAID_LENGTH } from "./diagram";
+import { MAX_DIAGRAM_EDGES, MAX_MERMAID_LENGTH } from "./diagram.mjs";
 import { readDiagram } from "./readDiagram";
 
 type DiagramResult =

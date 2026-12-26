@@ -6,7 +6,7 @@
  * the app for it too, or the path is a 404: add a matching rewrite to
  * `/index.html` in the root vercel.json (tests/appRoutes.test.ts checks it).
  */
-import { DIAGRAM_PATH } from "./mcp/diagram";
+import { DIAGRAM_PATH } from "./mcp/diagram.mjs";
 
 export const APP_ROUTES = {
   mcpDiagram: DIAGRAM_PATH,

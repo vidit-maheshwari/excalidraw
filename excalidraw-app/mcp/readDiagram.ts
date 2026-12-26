@@ -5,7 +5,7 @@ import {
   MAX_MERMAID_LENGTH,
   MAX_TITLE_LENGTH,
   validateMermaid,
-} from "./diagram";
+} from "./diagram.mjs";
 
 export const readDiagram = async (browser: Window & typeof globalThis) => {
   const { hash } = browser.location;

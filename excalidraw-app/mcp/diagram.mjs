@@ -7,7 +7,8 @@ export const MAX_DIAGRAM_EDGES = 180;
 export const MAX_DIAGRAM_BYTES = 64_000;
 export const MAX_LINK_PAYLOAD_LENGTH = 12_000;
 
-export const validateMermaid = (definition: string) => {
+/** @param {string} definition */
+export const validateMermaid = (definition) => {
   if (
     !/^(?:(?:%%[^\r\n]*\r?\n)\s*)*(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram)\b/.test(
       definition,
